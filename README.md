@@ -4,7 +4,7 @@ Aplicativo que transforma um podcast longo em vários vídeos curtos verticais, 
 
 ## O problema
 
-Eu fazia cortes de podcast (carros e finanças) à mão. Achar os trechos, legendar, enquadrar quem fala e colocar imagens levava dias. Com o Cortes PRO, esse trabalho passou a levar horas.
+Eu fazia cortes de podcasts automotivos à mão. Precisava achar os trechos com mais potencial de viralizar, legendar, enquadrar quem fala, colocar imagens sobre o assunto do vídeo e fazer alguns efeitos. Com o aplicativo Cortes PRO, que criei, esse trabalho passou a levar apenas horas em vez de dias.
 
 ## Como foi feito
 
