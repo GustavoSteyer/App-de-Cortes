@@ -1,16 +1,46 @@
+<div align="center">
+
+<img src="docs/icone.png" alt="Ícone do Cortes PRO" width="140">
+
 # Cortes PRO
 
-Aplicativo que transforma um podcast longo em vários vídeos curtos verticais, prontos para postar nas plataformas.
+**Aplicativo que transforma um podcast longo em vários vídeos curtos verticais, prontos para postar nas plataformas.**
 
-## O problema
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white) ![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=for-the-badge&logo=claude&logoColor=white)
+
+</div>
+
+---
+
+## 🎯 O problema
 
 Eu fazia cortes de podcasts automotivos à mão. Precisava achar os trechos com mais potencial de viralizar, legendar, enquadrar quem fala, colocar imagens sobre o assunto do vídeo e fazer alguns efeitos. Com o aplicativo Cortes PRO, que criei, esse trabalho passou a levar apenas horas em vez de dias.
 
-## Como foi feito
+## 🛠️ Como foi feito
 
 O código deste projeto foi **escrito com Claude Code**. Meu papel foi definir o problema e as regras de cada etapa, testar os resultados, apontar os erros até serem corrigidos e usar o aplicativo na produção do dia a dia. Também expliquei ao Claude como eu queria a interface gráfica, para fazer os cortes com mais produtividade e clareza.
 
-## O caminho de um vídeo
+## 🖥️ O aplicativo
+
+### 1. Vídeo longo
+
+O podcast é carregado e o app mostra o andamento de cada etapa.
+
+![1. Vídeo longo](docs/tela-1-video-longo.jpg)
+
+### 2. Revisar cortes
+
+Cada corte pode ser assistido, aprovado ou devolvido com um pedido de ajuste.
+
+![2. Revisar cortes](docs/tela-2-revisar-cortes.jpg)
+
+### 3. Cortes prontos
+
+Os vídeos aprovados vão para a pasta de postagem, com título e hashtags.
+
+![3. Cortes prontos](docs/tela-3-cortes-prontos.jpg)
+
+## 🔄 O caminho de um vídeo
 
 ```mermaid
 flowchart TD
@@ -38,7 +68,7 @@ flowchart TD
 
 As etapas de decisão (trechos, fotos, efeitos) são feitas pelo Claude; o restante é automático.
 
-## Tecnologias
+## ⚙️ Tecnologias
 
 | Parte | Ferramentas |
 |---|---|
@@ -51,7 +81,7 @@ As etapas de decisão (trechos, fotos, efeitos) são feitas pelo Claude; o resta
 | Imagens | Pillow, Wikimedia Commons, Pixabay |
 | IA | Claude Code |
 
-## Organização das pastas
+## 📁 Organização das pastas
 
 | Caminho | O que tem |
 |---|---|
@@ -63,13 +93,15 @@ As etapas de decisão (trechos, fotos, efeitos) são feitas pelo Claude; o resta
 | `motion/src/` | efeitos animados em Remotion |
 | `templates/`, `static/` | telas do painel |
 
-## Sobre rodar este projeto
+## ℹ️ Sobre rodar este projeto
 
 Este repositório é um **portfólio**: mostra o código, mas não é um instalador. O app foi feito para o meu Mac e para as minhas pastas.
 
 Não estão aqui os vídeos, episódios, fotos, sons, fontes e modelos de IA, por causa do tamanho e dos direitos de uso. As bibliotecas estão listadas em `requirements.txt`, `requirements-editor.txt` e `motion/package.json`; também são usados `ffmpeg` e `whisper-cli`.
 
-## Autor
+---
+
+## 👤 Autor
 
 Gustavo Baccin Steyer, estudante de Análise e Desenvolvimento de Sistemas (Unisinos).
 [LinkedIn](https://www.linkedin.com/in/gustavo-steyer) · [GitHub](https://github.com/GustavoSteyer)
