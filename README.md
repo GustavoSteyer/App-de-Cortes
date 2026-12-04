@@ -22,23 +22,29 @@ O código deste projeto foi **escrito com Claude Code**. Meu papel foi definir o
 
 ## 🖥️ O aplicativo
 
-### 1. Vídeo longo
+### 1. Carregar o vídeo
 
-O podcast é carregado e o app mostra o andamento de cada etapa.
+O vídeo longo é carregado e o perfil é escolhido: Carros ou Finanças.
 
-![1. Vídeo longo](docs/tela-1-video-longo.jpg)
+![1. Carregar o vídeo](docs/tela-0-carregar-video.png)
 
-### 2. Revisar cortes
+### 2. Andamento
+
+O app mostra o andamento de cada etapa.
+
+![2. Andamento](docs/tela-1-video-longo.jpg)
+
+### 3. Revisar cortes
 
 Cada corte pode ser assistido, aprovado ou devolvido com um pedido de ajuste.
 
-![2. Revisar cortes](docs/tela-2-revisar-cortes.jpg)
+![3. Revisar cortes](docs/tela-2-revisar-cortes.jpg)
 
-### 3. Cortes prontos
+### 4. Cortes prontos
 
 Os vídeos aprovados vão para a pasta de postagem, com título e hashtags.
 
-![3. Cortes prontos](docs/tela-3-cortes-prontos.jpg)
+![4. Cortes prontos](docs/tela-3-cortes-prontos.jpg)
 
 ## 🔄 O caminho de um vídeo
 
