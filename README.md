@@ -14,7 +14,7 @@
 
 ## 🎯 O problema
 
-Eu fazia cortes de podcasts automotivos à mão. Precisava achar os trechos com mais potencial de viralizar, legendar, enquadrar quem fala, colocar imagens sobre o assunto do vídeo e fazer alguns efeitos. Com o aplicativo Cortes PRO, que criei, esse trabalho passou a levar apenas horas em vez de dias.
+Eu fazia cortes de podcasts automotivos e de finanças à mão. Precisava achar os trechos com mais potencial de viralizar, legendar, enquadrar quem fala, colocar imagens sobre o assunto do vídeo e fazer alguns efeitos. Com o aplicativo Cortes PRO, que criei, esse trabalho passou a levar apenas horas em vez de dias.
 
 ## 🛠️ Como foi feito
 
