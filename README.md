@@ -1,6 +1,6 @@
 # Cortes PRO
 
-Aplicativo que transforma um podcast longo em vários vídeos curtos verticais, prontos para TikTok, Facebook e YouTube Shorts.
+Aplicativo que transforma um podcast longo em vários vídeos curtos verticais, prontos para postar nas plataformas.
 
 ## O problema
 
