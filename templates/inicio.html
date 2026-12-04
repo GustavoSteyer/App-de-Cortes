@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<div class="head">
+  <div>
+    <h1>Vídeo longo</h1>
+    <p class="lead">Coloque seu vídeo longo aqui e descubra os cortes com mais chance de viralizar.</p>
+  </div>
+</div>
+
+<div class="stack">
+  {% if not editor_ok %}
+  <div class="erro-box">
+    <b>Não encontrei o editor dos cortes.</b> O app procura em Documentos › App Cortes › Cortes PRO › 4) Não mexer.
+    Se a pasta mudou de lugar, avise o Claude.
+  </div>
+  {% endif %}
+  {% if not motion_ok %}
+  <div class="erro-box">
+    <b>Não encontrei o projeto dos efeitos.</b> O app procura em Documentos › App Cortes › Cortes PRO › motion.
+    Se a pasta mudou de lugar, avise o Claude.
+  </div>
+  {% endif %}
+
+  <div class="panel">
+    <div class="drop" id="drop-video" data-aceita="video/*">
+      <div style="font-size:30px">🎬</div>
+      <b>Carregue o vídeo aqui</b>
+      {# 16/10/2026: cada vídeo é de um perfil (cor dos efeitos, título/hashtags e a pasta onde o corte aprovado vai) #}
+      <div class="perfis" role="radiogroup" aria-label="De qual perfil é este vídeo?">
+        <span class="muted-txt">De qual perfil é este vídeo?</span>
+        <div class="row" style="justify-content:center">
+          {% for chave, nome in perfis.items() %}
+          <button class="perfil perfil-{{ chave }}" role="radio" aria-checked="false" data-perfil="{{ chave }}">{{ "🚗" if chave == "carros" else "💰" }} {{ nome }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="btn" id="escolherVideo" disabled>Começar</button>
+      <div class="envio" id="envio" hidden>
+        <div class="row" style="justify-content:space-between"><span id="envio-nome"></span><span class="mono" id="envio-pct">0%</span></div>
+        <div class="bar"><i></i></div>
+        <div class="row" style="justify-content:center;margin-top:8px">
+          <button class="sm" onclick="window.envioAtual && window.envioAtual.abort()">✕ Cancelar envio</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if episodios %}
+  <div>
+    <h2>Vídeos longos que você já carregou</h2>
+    <div class="eps">
+      {% for e in episodios %}
+      <a class="ep-linha" href="{{ url_for('pagina_episodio', nome=e.nome) }}">
+        <span><b>{{ e.video or e.nome }}</b> <span class="chip">{{ e.perfil }}{% if not e.motion %} · jeito antigo{% endif %}</span></span>
+        <span class="muted-txt">
+          {% if e.cancelado %}cancelado
+          {% elif not e.transcrito %}transcrevendo…
+          {% elif not e.total %}esperando os cortes
+          {% else %}{{ e.total }} cortes · {{ e.entregues }} aprovados{% endif %}
+          · etapa {{ e.etapa }}
+        </span>
+        <button class="x-linha" data-excluir="{{ e.nome }}" title="Tirar este vídeo longo (vai para a Lixeira)">✕</button>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

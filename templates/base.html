@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Cortes PRO{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icone.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <a class="brand" href="{{ url_for('inicio') }}" title="Começar com outro vídeo longo">Cortes <b>PRO</b></a>
+      {% block lateral %}
+      {# sem episódio aberto: as 4 etapas aparecem apagadas, como um mapa do app #}
+      <nav class="steps parado" aria-label="Etapas">
+        {% for n, nome_etapa in passos %}
+        <span class="step {% if loop.index == 1 %}on{% endif %}"><span class="n">{{ loop.index }}</span>{{ nome_etapa }}</span>
+        {% endfor %}
+      </nav>
+      {% endblock %}
+    </aside>
+    <main>
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+  <div class="modal" id="janela" hidden>
+    <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="janelaTitulo">
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+        <b id="janelaTitulo"></b>
+        <button class="sm" id="fecharJanela">✕ Fechar</button>
+      </div>
+      <video id="janelaVideo" playsinline></video>
+      <div class="row" style="justify-content:center" id="janelaBotoes" hidden>
+        <button class="btn" id="janelaTocar">⏸ Pausar</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  {% block antes_do_script %}{% endblock %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

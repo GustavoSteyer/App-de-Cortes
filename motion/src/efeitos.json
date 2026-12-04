@@ -1,0 +1,92 @@
+{
+ "layout": "faixa",
+ "tema": "financas",
+ "zoom_cortes": [],
+ "pulos": [31, 103, 157, 189],
+ "efeitos": [
+  {
+   "tipo": "pix",
+   "idx": 0,
+   "desde_inicio": true,
+   "conta_fim": 1,
+   "total": 65,
+   "golpe": 6,
+   "zera": 13,
+   "fim_idx": 16,
+   "lado": "esq"
+  },
+  {
+   "tipo": "premium",
+   "idx": 45,
+   "mais": 46,
+   "cartao": 55,
+   "itens": [
+    {"idx": 63, "rotulo": "PONTOS", "icone": "estrela"},
+    {"idx": 66, "rotulo": "MILHAS", "icone": "aviao"},
+    {"idx": 67, "rotulo": "BENEFÍCIOS", "icone": "presente"},
+    {"idx": 68, "rotulo": "GERENTE", "icone": "gerente"}
+   ],
+   "brilho": 69,
+   "fim_idx": 70
+  },
+  {
+   "tipo": "senha",
+   "idx": 93,
+   "digita": 94,
+   "erro": 98,
+   "fim_idx": 99
+  },
+  {
+   "tipo": "ligacao",
+   "idx": 120,
+   "email": 127,
+   "email_nao": 128,
+   "cel": 142,
+   "cel_nao": 143,
+   "invadiram": 149,
+   "fim_idx": 152
+  },
+  {
+   "tipo": "dreno",
+   "idx": 165,
+   "foto": "porquinho.jpg",
+   "rotulo": "PORQUINHO",
+   "itens": [
+    {"idx": 165, "rotulo": "CDB"},
+    {"idx": 177, "rotulo": "CAIXINHAS"},
+    {"idx": 178, "rotulo": "COFRINHO"}
+   ],
+   "porquinho": 179,
+   "fim_idx": 183
+  },
+  {
+   "tipo": "pix",
+   "idx": 198,
+   "conta_fim": 199,
+   "total": 65,
+   "golpe": 204,
+   "zera": 211,
+   "fim_idx": 214,
+   "lado": "dir"
+  },
+  {
+   "tipo": "terreno",
+   "idx": 226,
+   "foto": "terreno.jpg",
+   "rotulo": "IMÓVEL",
+   "imovel": 228,
+   "chega": 229,
+   "roubar": 232,
+   "cai": 240,
+   "fim_idx": 245
+  },
+  {
+   "tipo": "impacto",
+   "idx": 252,
+   "batidas": [254],
+   "fim_idx": 258,
+   "texto": "IMÓVEL.",
+   "sub": "NÃO SE MEXE"
+  }
+ ]
+}

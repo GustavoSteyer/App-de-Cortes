@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+node_modules/
+.DS_Store
+Episodios/
+Prontos/
+modelos/
+motion/public/
+chaves*.txt
+.env
+*.mp4
+*.wav
+*.log

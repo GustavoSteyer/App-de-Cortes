@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block titulo %}{{ resumo.video or ep.nome }} · Cortes PRO{% endblock %}
+
+{% block lateral %}
+<nav class="steps" aria-label="Etapas">
+  {% for n, nome_etapa in passos %}
+  <a class="step {% if n == etapa %}on{% endif %} {% if n < etapa_geral and n != etapa %}done{% endif %}"
+     href="{{ url_for('pagina_episodio', nome=ep.nome, etapa=n) }}">
+    <span class="n">{{ loop.index }}</span>{{ nome_etapa }}
+  </a>
+  {% endfor %}
+</nav>
+{% endblock %}
+
+{# uma barra de andamento: b = {"st": texto, "pct": número ou None (não dá para saber)} #}
+{% macro barra(titulo, b, id="") -%}
+<div class="job {% if b.pct == 100 %}ok{% endif %}" {% if id %}data-barra="{{ id }}"{% endif %}>
+  <b>{{ titulo }}</b><span class="st">{{ b.st }}</span>
+  {# sem porcentagem: a barrinha vai e volta (sem largura fixa, senão ela não aparece) #}
+  <div class="bar {% if b.pct is none %}indo{% endif %}"><i {% if b.pct is not none %}style="width:{{ b.pct }}%"{% endif %}></i></div>
+</div>
+{%- endmacro %}
+
+{% macro celular(item) -%}
+<div class="phone mini">
+  <div class="screen">
+    <video src="{{ item.final }}#t=1" preload="metadata" muted playsinline></video>
+    <button class="assistir" data-video="{{ item.final }}" data-titulo="{{ item.titulo }}" aria-label="Assistir o corte">▶</button>
+  </div>
+</div>
+{%- endmacro %}
+
+{% block conteudo %}
+{% set ativos = cortes|rejectattr('etapa', 'equalto', 'fora')|list %}
+{% set com_video = ativos|selectattr('final')|list %}
+{% for t in erros %}
+<div class="erro-box" style="margin-bottom:16px">
+  <b>Deu erro em “{{ t.titulo }}”.</b> {{ t.erro }}
+  {% if t.log %}<div class="log">{{ t.log|join("\n") }}</div>{% endif %}
+</div>
+{% endfor %}
+
+{# ================= ETAPA 1: VÍDEO LONGO ================= #}
+{% if etapa == 1 %}
+<section>
+  <div class="head">
+    <div>
+      <h1>Vídeo longo</h1>
+      <p class="lead">Coloque seu vídeo longo aqui e descubra os cortes com mais chance de viralizar.</p>
+    </div>
+    <span class="chip perfil-chip">{{ perfil }}{% if not motion %} · jeito antigo{% endif %}</span>
+  </div>
+  {% if transcricao_cancelada and not e1.rodando %}
+  <div class="panel cancelada">
+    <div class="row" style="justify-content:space-between"><b>Transcrever o vídeo longo</b><span class="chip">cancelada</span></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" data-acao="/api/ep/{{ ep.nome|urlencode }}/transcrever">▶ Começar de novo</button></div>
+    <button class="btn-x" title="Excluir este vídeo longo (vai para a Lixeira)" data-excluir="{{ ep.nome }}">✕</button>
+  </div>
+  {% else %}
+  <div class="panel">
+    <div class="jobs">
+      {{ barra("Transcrevendo a fala", e1.transcricao, "transcricao") }}
+      {% if not motion %}{{ barra("Identificando quem está falando", e1.vozes, "vozes") }}{% endif %}
+      {% if e1.rodando %}
+      <div class="row">
+        {% if e1.tarefa.situacao == "pausada" %}
+        <button class="btn ghost" data-acao="/api/tarefa/{{ e1.tarefa.id }}/continuar">▶ Continuar</button>
+        {% elif e1.tarefa.situacao == "rodando" %}
+        <button class="btn ghost" data-acao="/api/tarefa/{{ e1.tarefa.id }}/pausar">⏸ Pausar</button>
+        {% endif %}
+        <button class="btn ghost" data-acao="/api/tarefa/{{ e1.tarefa.id }}/cancelar"
+                data-confirmar="Cancelar a transcrição? O que já foi feito será perdido.">✕ Cancelar</button>
+      </div>
+      {% elif e1.transcricao.pct == 100 and e1.vozes.pct == 100 %}
+        {% if not e1.pediu and not plano.cortes %}
+        <div class="row"><button class="btn" data-acao="/api/ep/{{ ep.nome|urlencode }}/achar"
+             data-aviso="Pedido enviado: o Claude já está escolhendo os cortes">Achar os melhores cortes</button></div>
+        {% else %}
+        {{ barra("Escolhendo os melhores cortes", e1.escolhendo, "escolhendo") }}
+        {{ barra("Preparando a legenda, as fotos e os efeitos" if motion else "Preparando o texto, hashtag e as imagens", e1.preparando, "preparando") }}
+        {# 24/11/2026: tirada a frase fixa "O pedido foi para o Claude sozinho: é só esperar" (enganou: ninguém estava
+           ouvindo). A barra "Escolhendo" agora diz se o Claude recebeu ou se ninguém está ouvindo. #}
+        {% endif %}
+      {% elif e1.transcricao.pct == 100 and not e1.rodando %}
+      <div class="row"><button class="btn ghost" data-acao="/api/ep/{{ ep.nome|urlencode }}/transcrever">▶ Identificar quem fala</button></div>
+      {% endif %}
+    </div>
+    {% if e1.pronto %}
+    <div class="row" style="margin-top:18px">
+      {% if motion %}<a class="btn" href="{{ url_for('pagina_episodio', nome=ep.nome, etapa=3) }}">Ver os cortes →</a>
+      <span class="muted-txt">O app já está gerando os vídeos com os efeitos e a capa.</span>
+      {% else %}<a class="btn" href="{{ url_for('pagina_episodio', nome=ep.nome, etapa=2) }}">Ver cortes sugeridos →</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ================= ETAPA 2: IMAGENS E VÍDEOS ================= #}
+{% if etapa == 2 %}
+<section class="imagens-e-videos">
+  <div class="head">
+    <div>
+      <h1>Imagens e Vídeos</h1>
+      <p class="lead">A palavra em amarelo é o momento exato onde a imagem ou vídeo aparece.</p>
+    </div>
+  </div>
+  {% set prontos_para_imagens = ativos|selectattr('midias')|list %}
+  <div class="media">
+    {% for item in prontos_para_imagens %}
+    <section class="corte-midias">
+      <div class="corte-topo">
+        <span class="num">{{ item.id }}</span>
+        <h3>{{ item.titulo }}</h3>
+        <span class="tag {% if item.feitas == item.midias|length %}hot{% endif %}">{{ item.feitas }} de {{ item.midias|length }}</span>
+        <button class="sm" data-acao="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/tirar" data-dados='{"tirar": true}'>✕ Não quero este corte</button>
+      </div>
+      {% for m in item.midias %}
+      <div class="mrow {% if m.arquivo %}feito{% endif %}">
+        <div style="min-width:0">
+          <div class="t mono">{{ m.tempo }}{% if m.arquivo %} <span class="ok-txt">✓ Concluído</span>{% elif m.escolher %} <span class="escolher-txt" title="{{ m.escolher }}">Não achei uma boa: escolha você</span>{% endif %}</div>
+          <p>{{ m.antes }} <mark {% if m.outra %}class="nova"{% endif %}>{{ m.palavra }}</mark> {{ m.depois }}</p>
+        </div>
+        <div class="acts">
+          <button class="sm assistir-trecho" data-inicio="{{ m.longo }}" data-dur="{{ m.longo_dur }}"
+                  data-titulo="Corte {{ item.id }} · {{ m.tempo }}" title="Assistir este momento do corte">▶ Assistir</button>
+          {% set busca = m.outra or m.busca or m.palavra %}
+          <a class="sm" href="https://www.google.com/search?tbm=isch&q={{ busca|urlencode }}" target="_blank" rel="noopener">Google</a>
+          <a class="sm" href="https://br.pinterest.com/search/pins/?q={{ busca|urlencode }}" target="_blank" rel="noopener">Pinterest</a>
+        </div>
+        <input class="outra" value="{{ m.outra }}" placeholder="Entrar em outra palavra?"
+               data-url="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/midia/{{ m.n }}/palavra"
+               title="Se a imagem deve entrar em outra palavra, escreva ela aqui e aperte Enter">
+        <div>
+          <div class="slot {% if m.arquivo %}cheio{% endif %}" data-envio="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/midia/{{ m.n }}"
+               data-aceita="image/*,video/*" title="Clique ou arraste a imagem ou o vídeo aqui">
+            {% if m.arquivo %}
+              {% set src = url_for('arquivo_do_episodio', nome=ep.nome, caminho='Cortes/' ~ item.pasta ~ '/' ~ m.arquivo) %}
+              {% if m.e_video %}<video src="{{ src }}" muted loop autoplay playsinline></video>{% else %}<img src="{{ src }}" alt="">{% endif %}
+            {% else %}<span>Solte aqui</span>{% endif %}
+          </div>
+          {% if m.arquivo %}
+          <div class="slot-acts"><button class="sm" data-acao="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/midia/{{ m.n }}/remover">Trocar</button></div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+    {% set ainda = ativos|rejectattr('midias')|list %}
+    {% if ainda %}
+    <p class="muted-txt">{{ ainda|length }} {{ "corte ainda está" if ainda|length == 1 else "cortes ainda estão" }} sendo preparado{{ "" if ainda|length == 1 else "s" }} (veja a etapa 1).</p>
+    {% elif not prontos_para_imagens %}
+    <p class="lead">{% if cortes %}Você tirou todos os cortes. Traga algum de volta aqui embaixo.{% else %}Os cortes aparecem aqui depois da etapa 1.{% endif %}</p>
+    {% endif %}
+  </div>
+
+  {% set fora = cortes|selectattr('etapa', 'equalto', 'fora')|list %}
+  {% if fora %}
+  <div class="descartados">
+    <b>Cortes que você tirou ({{ fora|length }})</b>
+    {% for item in fora %}
+    <div class="row"><span class="muted-txt">{{ item.id }}. {{ item.titulo }}</span>
+      <button class="sm" data-acao="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/tirar" data-dados='{"tirar": false}'>Trazer de volta</button></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% set alvo = ativos|selectattr('c.imagens_ok')|list %}
+  {% set feitos = alvo|selectattr('final')|rejectattr('c.refazer')|list %}
+  {% if gerando and alvo %}
+  <div style="margin-top:18px">
+    <div class="panel">{{ barra((barra_gerar or {}).titulo or "Gerando os cortes com legenda, imagens, zoom e sons", barra_gerar or {"st": "0%", "pct": 0}, "gerar") }}</div>
+  </div>
+  {% elif prontos_para_imagens %}
+  <div class="row" style="margin-top:18px">
+    <button class="btn" data-acao="/api/ep/{{ ep.nome|urlencode }}/gerar" data-depois="3"
+            data-aviso="Gerando os cortes: pode deixar rodando">Gerar os cortes →</button>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ================= ETAPA 3: REVISAR CORTES ================= #}
+{% if etapa == 3 %}
+<section>
+  <div class="head">
+    <div>
+      <h1>Revisar cortes</h1>
+      <p class="lead">Aprove os cortes ou peça para ajustar conforme você acha melhor.</p>
+    </div>
+    <span class="chip perfil-chip">{{ perfil }}{% if not motion %} · jeito antigo{% endif %}</span>
+  </div>
+  {% set alvo = ativos|selectattr('c.efeitos_ok' if motion else 'c.imagens_ok')|list %}
+  {% set feitos = alvo|selectattr('final')|rejectattr('c.refazer')|list %}
+  {% if gerando and alvo %}
+  <div style="margin-bottom:16px">
+    <div class="panel">{{ barra((barra_gerar or {}).titulo or "Gerando os cortes", barra_gerar or {"st": "0%", "pct": 0}, "gerar") }}</div>
+  </div>
+  {% endif %}
+  <div class="revisar">
+    {% for item in com_video %}
+    {% set aprovado = item.etapa in ("aprovado", "entregue") %}
+    <article class="rev {% if aprovado %}aprovado{% endif %} {% if item.ajustando %}ajustando{% endif %}">
+      {{ celular(item) }}
+      <div class="rev-info">
+        <div class="post post-num"><span class="num">{{ item.id }}</span><div>{{ item.titulo }}<div class="tags">{{ item.hashtags|join(" ") }}</div></div></div>
+        <div class="meta">
+          <span class="tag mono">{{ item.duracao }}</span>
+          {% if motion %}
+          <span class="tag">{{ item.n_efeitos }} {{ "efeito" if item.n_efeitos == 1 else "efeitos" }}</span>
+          {% else %}
+          <span class="tag">{{ item.feitas }} {{ "mídia" if item.feitas == 1 else "mídias" }}</span>
+          {% endif %}
+          <button class="sm assistir-txt {% if item.ajuste_pronto %}novo{% endif %}" data-video="{{ item.final }}" data-titulo="{{ item.titulo }}">▶ Assistir{% if item.ajuste_pronto %} de novo{% endif %}</button>
+        </div>
+      </div>
+      <div class="melhorar">
+        <textarea id="ajuste-{{ item.id }}" {% if item.ajustando %}readonly{% endif %}
+                  placeholder="O que mudar ou ajustar? Ex.: trocar a imagem do posto, começar com outra frase...">{{ item.c.ajuste or "" }}</textarea>
+        {% if item.ajustando %}
+        {{ barra("Ajustando o corte", {"st": item.rotulo_ajuste, "pct": item.pct_ajuste}, "ajuste-" ~ item.id) }}
+        {% else %}
+        <div class="ajuste-linha">
+          <button class="sm pedir" data-ajuste="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/ajuste" data-campo="ajuste-{{ item.id }}">Pedir ajuste</button>
+          <div class="prints" data-prints="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/print" data-aceita="image/*"
+               title="Clique, arraste ou cole (Cmd+V na caixa de texto) os prints do que quer mudar (pode soltar vários)">
+            <span class="dica">{% if item.prints %}+ Print ({{ item.prints|length }}){% else %}Carregar print{% endif %}</span>
+          </div>
+          {# o espaço da frase fica SEMPRE reservado (invisível) para os botões não pularem de lugar #}
+          <span class="tag hot{% if not item.ajuste_pronto %} oculto{% endif %}">✓ Ajuste pronto! Assista de novo</span>
+        </div>
+        {% if item.prints %}
+        <div class="prints-lista" data-prints-url="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/print">
+          {% for pr in item.prints %}<div class="mini"><img src="{{ url_for('arquivo_do_episodio', nome=ep.nome, caminho='Cortes/' ~ item.pasta ~ '/prints/' ~ pr) }}" alt=""><button type="button" data-tirar-print="{{ pr }}" title="Tirar este print">✕</button></div>{% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+      </div>
+      {% if aprovado %}
+      <button class="aprovar sim" data-acao="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/desentregar"
+              data-aviso="Aprovação desfeita">✓ Aprovado</button>
+      {% else %}
+      <button class="aprovar" data-acao="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/aprovar"
+              data-aviso="Corte aprovado: ele aparece em Cortes prontos">Aprovar</button>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="panel vazio">{% if motion %}Os cortes aparecem aqui assim que ficarem prontos: depois que o Claude monta os efeitos, o app gera os vídeos sozinho.{% else %}Os cortes aparecem aqui depois que você clicar em <b>Gerar os cortes</b> na etapa 2.{% endif %}</div>
+    {% endfor %}
+  </div>
+  {% set aprovados = cortes|selectattr('etapa', 'in', ['aprovado', 'entregue'])|list %}
+  <div class="row" style="margin-top:18px">
+    <a class="btn" href="{{ url_for('pagina_episodio', nome=ep.nome, etapa=4) }}">Ver cortes prontos →</a>
+    {% if aprovados %}<span class="muted-txt">{{ aprovados|length }} {{ "corte aprovado" if aprovados|length == 1 else "cortes aprovados" }}</span>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# ================= ETAPA 4: CORTES PRONTOS ================= #}
+{% if etapa == 4 %}
+<section>
+  <div class="head">
+    <div>
+      <h1>Cortes prontos</h1>
+      <p class="lead">Quando estiver tudo certo, clique em “Mandar p/ pasta” em cada vídeo para levar para a pasta Editados{% if motion %} de {{ perfil }}{% endif %}.</p>
+    </div>
+    <div>
+      {% if cortes|selectattr("etapa", "equalto", "aprovado")|selectattr("final")|list %}
+      <button class="btn" data-acao="/api/ep/{{ ep.nome|urlencode }}/entregar_todos"
+              data-aviso="Cortes enviados para a pasta Editados, na ordem 1, 2, 3...">Mandar todos p/ pasta (na ordem)</button>
+      {% endif %}
+      <a class="btn ghost" href="{{ url_for('pagina_episodio', nome=ep.nome, etapa=3) }}">← Voltar para Revisar cortes</a>
+    </div>
+  </div>
+  <div class="prontos">
+    {% for item in cortes if item.etapa in ("aprovado", "entregue") and item.final %}
+    <article class="pronto">
+      {{ celular(item) }}
+      <div class="pronto-info">
+        <div class="pronto-titulo"><span class="num">{{ item.id }}</span><h3>{{ item.titulo }}</h3></div>
+        <p class="tags-txt">{{ item.hashtags|join(" ") }}</p>
+        {% if item.etapa == "entregue" %}
+        <button class="mandar enviado" disabled>✓ Já está na pasta</button>
+        {% else %}
+        <button class="mandar" data-acao="/api/ep/{{ ep.nome|urlencode }}/corte/{{ item.id }}/entregar"
+                data-aviso="Vídeo enviado para a pasta Editados">Mandar p/ pasta</button>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="panel vazio">Nenhum corte aprovado ainda. Revise os cortes na etapa 3.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block antes_do_script %}
+<script>
+  window.EPISODIO = {{ ep.nome|tojson }};
+  window.VERSAO = {{ versao|tojson }};
+  window.VIDEO_LONGO = {{ video_longo|tojson }};
+</script>
+{% endblock %}

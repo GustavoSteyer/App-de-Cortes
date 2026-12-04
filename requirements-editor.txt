@@ -1,0 +1,8 @@
+# Python do editor (pasta "4) Não mexer/.venv")
+mediapipe==0.10.14
+numpy==2.0.2
+opencv-contrib-python
+pillow==11.3.0
+speechbrain==1.1.1
+torch==2.8.0
+torchaudio==2.8.0
