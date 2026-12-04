@@ -8,9 +8,7 @@ Eu fazia cortes de podcasts automotivos à mão. Precisava achar os trechos com 
 
 ## Como foi feito
 
-O código deste projeto foi **escrito com IA (Claude Code)**. Meu papel foi definir o problema e as regras de cada etapa, testar os resultados, apontar os erros até serem corrigidos e usar o aplicativo na produção do dia a dia.
-
-Os comentários do código registram essa história: muitos trazem a data e o pedido que motivou cada mudança ("pedido dele" se refere a mim).
+O código deste projeto foi **escrito com Claude Code**. Meu papel foi definir o problema e as regras de cada etapa, testar os resultados, apontar os erros até serem corrigidos e usar o aplicativo na produção do dia a dia. Também expliquei ao Claude como eu queria a interface gráfica, para fazer os cortes com mais produtividade e clareza.
 
 ## O caminho de um vídeo
 
