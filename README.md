@@ -14,6 +14,21 @@ Os comentários do código registram essa história: muitos trazem a data e o pe
 
 ## O caminho de um vídeo
 
+```mermaid
+flowchart TD
+    A([Podcast longo]) --> B[Transcrição<br>Whisper]
+    B --> C[Escolha dos trechos<br>Claude]
+    C --> D[Legenda sincronizada]
+    D --> E[Câmera em quem fala<br>MediaPipe, OpenCV, SpeechBrain]
+    E --> F[Imagens e efeitos<br>Claude e Remotion]
+    F --> G{Passou na<br>conferência?}
+    G -- não --> F
+    G -- sim --> H[Geração do vídeo]
+    H --> I{Revisão<br>no painel}
+    I -- pedir ajuste --> F
+    I -- aprovado --> J([Vídeo curto pronto])
+```
+
 1. **Transcrição:** o Whisper gera o texto do vídeo longo, com os horários.
 2. **Escolha dos trechos:** o Claude lê a transcrição e monta o plano dos cortes, com gancho, título e hashtags.
 3. **Legenda:** é gerada, revisada e sincronizada palavra por palavra.
